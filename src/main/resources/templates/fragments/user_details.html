@@ -1,0 +1,36 @@
+<div th:fragment="content">	
+	<div class="container">
+	         <div class="table-container">
+	        	<table>
+	                <thead>
+	                    <tr>
+	                        <th>Sr. No. <span class="sort-icon"></span></th>
+	                        <th>First Name <span class="sort-icon"></span></th>
+	                        <th>Middle Name <span class="sort-icon"></span></th>
+	                        <th>Surname <span class="sort-icon"></span></th>
+	                        <th>DOB <span class="sort-icon"></span></th>
+	                        <th>Gender <span class="sort-icon"></span></th>
+	                        <th>Mobile No <span class="sort-icon"></span></th>
+	                        <th>Email <span class="sort-icon"></span></th>
+	                        <th>Address <span class="sort-icon"></span></th>
+	                        <th>Role <span class="sort-icon"></span></th>
+	                    </tr>
+	                </thead>
+	                <tbody>
+					    <tr th:each="u, iterStat : ${loggedInUser}">
+					        <td th:text="${iterStat.index + 1}" data-label="Id"></td>
+					        <td th:text="${u.firstname}" data-label="First Name"></td>
+					        <td th:text="${u.middlename}" data-label="Middle Name"></td>
+					        <td th:text="${u.lastname}" data-label="Surname"></td>
+					        <td th:text="${u.dob}" data-label="DOB"></td>
+					        <td th:text="${u.gender}" data-label="Gender"></td>
+					        <td th:text="${u.mobileno}" data-label="Mobile No"></td>
+					        <td th:text="${u.email}" data-label="Email"></td>
+					        <td th:text="${u.address}" data-label="Address"></td>
+					        <td th:text="${!#lists.isEmpty(u.userRoles) ? u.userRoles[0].role.name : ''}"></td>
+					    </tr>
+					</tbody>
+	            </table>
+        </div>
+       </div>		
+</div>

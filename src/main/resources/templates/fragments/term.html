@@ -1,0 +1,43 @@
+<div th:fragment="content">
+
+	<button th:if="${session.loggedInUserRole == 'ADMIN'}" class="btn btn-primary AddUserbtn" th:attr="term-id=null" data-toggle="modal" data-target="#editBranchModal" onclick="loadTermData(this)">
+			<i class="fas fa-plus"></i>&nbsp; Add Term</button>
+    	
+    	
+    	<div class="container">
+	         <div class="table-container">
+	        	<table>
+	                <thead>
+	                    <tr>
+	                        <th onclick="sortTable(0, this)">Sr. No. <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(1, this)">Year <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(2, this)">Type <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(3, this)">Code <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th th:if="${session.loggedInUserRole == 'ADMIN'}"></th>
+	                        <th th:if="${session.loggedInUserRole == 'ADMIN'}"></th>
+	                    </tr>
+	                </thead>
+	                <tbody>
+					    <tr th:each="t, iterStat : ${terms}">
+					        <td th:text="${iterStat.index + 1}" data-label="Id"></td>
+					        <td th:text="${t.year}" data-label="Year"></td>
+					        <td th:text="${t.type}" data-label="Type"></td>
+					        <td th:text="${t.code}" data-label="Code"></td>
+					        <td data-label="Update" th:if="${session.loggedInUserRole == 'ADMIN'}">
+					            <button class="btn btn-primary" th:attr="term-id=${t.id}" data-toggle="modal" data-target="#editBranchModal" onclick="loadTermData(this)">
+								  <i class="fa-solid fa-pen-to-square"></i>
+								</button>
+					        </td>
+					         <td data-label="Delete" th:if="${session.loggedInUserRole == 'ADMIN'}">				        
+								<button class="btn btn-danger" data-toggle="modal" data-target="#deleteModal" th:attr="term-id=${t.id}" onclick="setDeleteTermId(this)">
+								    <i class="fa fa-trash"></i>
+								</button>
+							
+					        </td>  
+					    </tr>
+					</tbody>
+	            </table>
+        </div>
+       </div>
+
+</div>

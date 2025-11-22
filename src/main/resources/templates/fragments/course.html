@@ -1,0 +1,50 @@
+	<div th:fragment="content">
+		<button th:if="${session.loggedInUserRole == 'ADMIN'}" class="btn btn-primary AddUserbtn" th:attr="course-id=null" data-toggle="modal" data-target="#editBranchModal" onclick="loadCourseData(this)">
+			<i class="fas fa-plus"></i>&nbsp; Add Course</button>
+    	
+    	
+    	<div class="container">
+	         <div class="table-container">
+	        	<table>
+	                <thead>
+	                    <tr>
+	                        <th onclick="sortTable(0, this)">Sr. No. <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(1, this)">Code <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(2, this)">Name <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(3, this)">Sem <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(4, this)">Theory <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(5, this)">Tutorial <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(6, this)">Practical <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(7, this)">Branch Id <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        
+	                        <th th:if="${session.loggedInUserRole == 'ADMIN'}"></th>
+	                        <th th:if="${session.loggedInUserRole == 'ADMIN'}"></th>
+	                    </tr>
+	                </thead>
+	                <tbody>
+					    <tr th:each="c, iterStat : ${courses}">
+					        <td th:text="${iterStat.index + 1}" data-label="Id"></td>
+					        <td th:text="${c.code}" data-label="Code"></td>
+					        <td th:text="${c.name}" data-label="Name"></td>
+					        <td th:text="${c.sem}" data-label="Sem"></td>
+					        <td th:text="${c.theory}" data-label="Theory"></td>
+					        <td th:text="${c.tutorial}" data-label="Tutorial"></td>
+					        <td th:text="${c.practical}" data-label="Practical"></td>
+					        <td th:text="${c.branch.code}" data-label="BranchId"></td>
+					        <td data-label="Update" th:if="${session.loggedInUserRole == 'ADMIN'}">
+					            <button class="btn btn-primary" th:attr="course-id=${c.id}" data-toggle="modal" data-target="#editBranchModal" onclick="loadCourseData(this)">
+								  <i class="fa-solid fa-pen-to-square"></i>
+								</button>
+					        </td>
+					         <td data-label="Delete" th:if="${session.loggedInUserRole == 'ADMIN'}">				        
+								<button class="btn btn-danger" data-toggle="modal" data-target="#deleteModal" th:attr="course-id=${c.id}" onclick="setDeleteCourseId(this)">
+								    <i class="fa fa-trash"></i>
+								</button>
+							
+					        </td>  
+					    </tr>
+					</tbody>
+	            </table>
+        </div>
+       </div>
+     </div>

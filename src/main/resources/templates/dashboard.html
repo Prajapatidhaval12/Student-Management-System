@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Student Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/dashboard.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
+    <style>
+		.error-message {
+		    color: red;
+		    font-size: 13px;
+		    margin: 2px 0 10px;
+		}
+		input, textarea, select {
+		    display: block;
+		    margin-bottom: 10px;
+		    padding: 6px;
+		    width: 100%;
+		}
+		.form-buttons {
+		    margin-top: 10px;
+		}
+		
+		.modal-body-wrapper {
+	      display: flex;
+	      width: 200%;
+	      transition: transform 0.4s ease-in-out;
+	    }
+	
+	    .modal-step {
+	      width: 50%;
+	      padding: 20px;
+	      flex-shrink: 0;
+	    }
+	
+	    .modal-step h5 {
+	      margin-bottom: 20px;
+	    }
+	</style>
+
+    
+</head>
+<body>
+    <div class="dashboard-header">
+        <div class="system-title">
+        	<img src="logo.jpeg" alt="logo" width="70px"> 	
+        	STUDENT MANAGEMENT SYSTEM
+        
+        </div>
+        <div class="user-panel">
+        	<div class="name-logout">   
+	            <div class="username" id="username">
+				    <span th:text="|${user.firstname} ${user.lastname}|">Username</span>
+				</div>
+	            
+	         </div>
+	         
+	         <!-- Example single danger button -->
+			<div class="btn-group">
+			  <button type="button"  data-toggle="dropdown" aria-expanded="false" style="border:none; background-color:#ff000000;">
+			    	<img th:src="@{'/' + ${user.id} + '.jpg'}" alt="Profile" width="50" height="50" style="border-radius: 50%;">
+			  </button>
+			  <div class="dropdown-menu" style="margin-right:56px;">
+			    	<div class="profile-update dropdown-item">
+	            		<button data-toggle="modal" data-target="#editProfileModal" th:attr="data-id=${user.id}, profile=true"  onclick="loadUserData(this)" style="border:none; background-color:#ffffff00;" class="logout">
+							  <i class="fa-solid fa-pen-to-square"></i> <b>Update Profile</b>
+						</button>
+					</div>
+			    	<div class="dropdown-item">
+						<a th:href="@{/logout}" class="logout" id="logoutBtn" style="padding-left:7px">
+			                <i class="fas fa-sign-out-alt"></i> <b>Logout</b>
+			            </a>
+			        </div>
+			  </div>
+			</div>
+	         
+        </div>
+    </div>
+    <nav class="navbar">
+        <a href="/user_details" class="nav-link" data-content="User Details" onclick="loadContent('/user_details', 'User Details','/user_details')">   <i class="fas fa-user"></i> User Details</a>
+        <a th:if="${session.loggedInUserRole == 'ADMIN'}" href="/dashboard_content" class="nav-link" data-content="Users" onclick="loadContent('/dashboard_content', 'Users','/dashboard_content')"><i class="fas fa-home"></i>Users</a>
+        <div class="btn-group">
+			  <button type="button"  data-toggle="dropdown" aria-expanded="false" style="border:none; background-color:#ff000000;">
+			    	<a href="/exam" class="nav-link" data-content="Exam" onclick="loadContent('/fragments/exam', 'Exam','/fragments/exam')"><i class="fas fa-file-alt"></i>Exam</a>
+			  </button>
+			  <div class="dropdown-menu" style="margin-right:56px;">
+			    	<div class="profile-update dropdown-item" th:if="${session.loggedInUserRole != 'STUDENT'}">
+	            		<button class="btn btn-primary" onclick="loadSubContent('/branch', 'Branch')" style="width:180px;">Branch</button>
+					</div>
+			    	<div class="dropdown-item">
+						<button class="btn btn-primary" onclick="loadSubContent('/course', 'Course')" style="width:180px;">Course</button>
+			        </div>
+			        <div class="dropdown-item" th:if="${session.loggedInUserRole != 'STUDENT'}">
+						<button class="btn btn-primary" onclick="loadSubContent('/term', 'Term')" style="width:180px;">Term</button>
+			        </div>
+			        <div class="dropdown-item" th:if="${session.loggedInUserRole != 'STUDENT'}">
+						<button class="btn btn-primary" onclick="loadSubContent('/batch', 'Batch')" style="width:180px;">Division & Batch</button>
+			        </div>
+			      
+			  </div>
+		</div>
+		
+        <a href="/event" class="nav-link" data-content="Event" onclick="loadContent('fragments/event', 'Event', '/fragments/event')"><i class="fas fa-chart-bar"></i>Event</a>
+        <a href="/attendance" class="nav-link" data-content="Attendance" onclick="loadContent('fragments/attendance', 'Attendance','/fragments/attendance')"><i class="fas fa-calendar-check"></i>Attendance</a>
+        
+    </nav>
+    
+    
+    <div class="dashboard-content" id="contentDisplay">Dashboard</div>
+    
+    <div class="modal fade" id="editProfileModal" tabindex="-1" role="dialog" aria-labelledby="editUserModalLabel" aria-hidden="true">
+		  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+		    <div class="modal-content">
+		      <div class="modal-header bg-primary text-white">
+		        <h5 class="modal-title" id="editUserModalLabel">Edit User</h5>
+		        <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+		          <span aria-hidden="true">&times;</span>
+		        </button>
+		      </div>
+		
+					<div class="modal-body">
+						<form action="/update" method="post" enctype="multipart/form-data" id="updateForm" >
+							<input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+						    <input type="hidden" id="edit-id" name="id" />
+						
+						    <div class="form-group">
+						        <label>First Name</label>
+						        <input type="text" id="edit-firstname" name="firstname" class="form-control" />
+						        <div class="error-message" id="editFirstnameError"></div>
+						    </div>
+						
+						    <div class="form-group">
+						        <label>Middle Name</label>
+						        <input type="text" id="edit-middlename" name="middlename" class="form-control" />
+						        <div class="error-message" id="editMiddlenameError"></div>
+						    </div>
+						
+						    <div class="form-group">
+						        <label>Last Name</label>
+						        <input type="text" id="edit-lastname" name="lastname" class="form-control" />
+						        <div class="error-message" id="editLastnameError"></div>
+						    </div>
+						
+						    <div class="form-group">
+						        <label>DOB</label>
+						        <input type="date" id="edit-dob" name="dob" class="form-control" />
+						        <div class="error-message" id="editDobError"></div>
+						    </div>
+						
+						    <div class="form-group">
+						        <label>Gender</label>
+						        <select id="edit-gender" name="gender" class="form-control">
+						            <option value="">-- Select Gender --</option>
+						            <option value="Male">Male</option>
+						            <option value="Female">Female</option>
+						            <option value="Other">Other</option>
+						        </select>
+						        <div class="error-message" id="editGenderError"></div>
+						    </div>
+						
+						    <div class="form-group">
+						        <label>Mobile No</label>
+						        <input type="text" id="edit-mobileno" name="mobileno" class="form-control" />
+						        <div class="error-message" id="editMobilenoError"></div>
+						    </div>
+						
+						    <div class="form-group">
+						        <label>Email</label>
+						        <input type="text" id="edit-email" name="email" class="form-control" />
+						        <div class="error-message" id="editEmailError"></div>
+						    </div>
+						
+						    <div class="form-group">
+						        <label>Password</label>
+						        <input type="password" id="edit-password" name="password" class="form-control" />
+						        <div class="error-message" id="editPasswordError"></div>
+						    </div>
+						
+						    <div class="form-group">
+						        <label>Address</label>
+						        <textarea id="edit-address" name="address" class="form-control" rows="3"></textarea>
+						        <div class="error-message" id="editAddressError"></div>
+						    </div>
+						    
+						    <div class="form-group" id="role" display="">
+						        <label>Role</label>
+						        <select id="edit-role" name="roleId" class="form-control"  disabled>
+						        	<option th:text="${role}"></option>
+						        </select>
+						        <div class="error-message" id="editRoleError"></div>
+						    </div>
+						
+						    <div class="form-group">
+						        <label>Image</label>
+						        <div class="profile-image">
+						        	<img id="profileImagePreview" src="" alt="User Image" width="120" height="120px" style="border-radius:15px;">
+						        </div>
+						        <input type="file" name="image" class="form-control-file" id="profile-image" accept="image/*" />
+						        <div class="error-message" id="editImageError"></div>
+						    </div>
+						
+						    <div class="modal-footer">
+						        <button type="button" id="update" class="btn btn-success" onclick="validateUpdateForm()">Update</button>
+						        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+						    </div>
+						</form> 
+				    </div>
+			</div>
+		  </div>
+		</div>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
+    
+    <script>
+        
+		    document.addEventListener("DOMContentLoaded", function () {
+		        const savedSection = JSON.parse(localStorage.getItem("activeSection"));
+		        if (savedSection) {
+		            loadContent(savedSection.url, savedSection.name);
+		        } else {
+		            loadContent('fragments/dashboard_content', 'Dashboard');
+		        }
+		    });
+
+		    function loadSubContent(url, sectionName) {
+		        fetch(url)
+		            .then(res => res.text())
+		            .then(html => {
+		                document.getElementById("subContentArea").innerHTML = html;
+		            })
+		            .catch(err => {
+		                console.error('Failed to load content:', err);
+		            });
+		    }
+
+		    function loadContent(url, sectionName, path = null) {
+		        fetch(url)
+		            .then(res => res.text())
+		            .then(html => {
+		                document.getElementById("contentDisplay").innerHTML = html;
+		                localStorage.setItem("activeSection", JSON.stringify({ url: url, name: sectionName }));
+		                highlightNav(sectionName);
+
+		                if (path) {
+		                    history.pushState({ section: sectionName }, sectionName, path);
+		                }
+		            });
+		    }
+
+
+		    function highlightNav(sectionName) {
+		        const navLinks = document.querySelectorAll('.nav-link');
+		        navLinks.forEach(link => {
+		            if (link.textContent.trim().includes(sectionName)) {
+		                link.classList.add('active');
+		            } else {
+		                link.classList.remove('active');
+		            }
+		        });
+		    }
+
+        // Navbar switching logic
+        const navLinks = document.querySelectorAll('.nav-link');
+        const contentDisplay = document.getElementById('contentDisplay');
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                navLinks.forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                contentDisplay.textContent = this.dataset.content;
+            });
+        });
+        
+        //edit modal
+    	function loadUserData(button) {
+	        const userId = button.getAttribute("data-id");
+	        	
+	        //console.log(userId);
+	        //alert(typeof button.getAttribute("profile"));
+	        
+	        if(userId != null)
+	        {
+	        	var dialogTitle = button.getAttribute("profile")=="true" ? "Profile" : "Edit User";
+		        fetch("/getuser/" + userId)
+		          .then(response => response.json())
+		          .then(data => {
+		        	document.getElementById("updateForm").setAttribute("action", "/update");
+		        	document.getElementById("editUserModalLabel").innerText = dialogTitle;
+		        	document.getElementById("update").innerText = "Update";
+		            document.getElementById("edit-id").value = data.id;
+		            document.getElementById("edit-firstname").value = data.firstname;
+		            document.getElementById("edit-middlename").value = data.middlename;
+		            document.getElementById("edit-lastname").value = data.lastname;
+		            document.getElementById("edit-dob").value = data.dob;
+		            document.getElementById("edit-gender").value = data.gender;
+		            document.getElementById("edit-mobileno").value = data.mobileno;
+		            document.getElementById("edit-email").value = data.email;
+		            document.getElementById("edit-address").value = data.address;
+		            document.getElementById("role").style.display="block";
+		            document.getElementById("role").value = data.role;
+		            
+		            document.getElementById("profileImagePreview").src = "/" + userId + ".jpg";
+			
+		          })
+		          .catch(error => console.error("Error fetching user data:", error));
+	        }
+	        else
+        	{
+        		addUserModal();
+        	}
+      }
+        
+        //addUser Modal
+        function addUserModal() {
+        		document.getElementById("updateForm").setAttribute("action", "/adduser");
+            	document.getElementById("editUserModalLabel").innerText = "Add User";
+            	document.getElementById("update").innerText = "Add User";
+	            document.getElementById("edit-firstname").value = "";
+	            document.getElementById("edit-middlename").value = "";
+	            document.getElementById("edit-lastname").value = "";
+	            document.getElementById("edit-dob").value = "";
+	            document.getElementById("edit-gender").value = "";
+	            document.getElementById("edit-mobileno").value = "";
+	            document.getElementById("edit-email").value = "";
+	            document.getElementById("edit-address").value = "";
+	            document.getElementById("profileImagePreview").src = "";
+	            form.submit();
+      }
+        
+        
+    	function setDeleteUserId(button) {
+            const userId = button.getAttribute("data-id");
+            const confirmBtn = document.getElementById("confirmDeleteBtn");
+            confirmBtn.href = "/delete/" + userId;
+        }
+      
+      
+    	// for update validaition
+    	function validateUpdateForm() {
+			    const form = document.getElementById("updateForm");
+			    let valid = true;
+			
+			    const validations = [
+			        {
+			            id: "edit-firstname",
+			            errorId: "editFirstnameError",
+			            message: "First name is required.",
+			            pattern: /^[A-Za-z]{2,30}$/,
+			            patternMsg: "Only alphabets (2-30 characters)."
+			        },
+			        {
+			            id: "edit-middlename",
+			            errorId: "editMiddlenameError",
+			            message: "Middle name is required.",
+			            pattern: /^[A-Za-z]{0,30}$/,
+			            patternMsg: "Only alphabets (max 30 characters)."
+			        },
+			        {
+			            id: "edit-lastname",
+			            errorId: "editLastnameError",
+			            message: "Last name is required.",
+			            pattern: /^[A-Za-z]{2,30}$/,
+			            patternMsg: "Only alphabets (2-30 characters)."
+			        },
+			        {
+			            id: "edit-dob",
+			            errorId: "editDobError",
+			            message: "DOB is required."
+			        },
+			        {
+			            id: "edit-gender",
+			            errorId: "editGenderError",
+			            message: "Please select gender."
+			        },
+			        {
+			            id: "edit-mobileno",
+			            errorId: "editMobilenoError",
+			            message: "Mobile no is required.",
+			            pattern: /^[6-9]\d{9}$/,
+			            patternMsg: "Enter valid 10-digit mobile no."
+			        },
+			        {
+			            id: "edit-email",
+			            errorId: "editEmailError",
+			            message: "Email is required.",
+			            pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+			            patternMsg: "Enter valid email."
+			        },
+			        {
+			            id: "edit-password",
+			            errorId: "editPasswordError",
+			            message: "Password is required.",
+			            min: 6,
+			            max: 20
+			        },
+			        {
+			            id: "edit-address",
+			            errorId: "editAddressError",
+			            message: "Address is required."
+			        },
+			        //Role & Image extension validation 
+			        {
+			            id: "profile-image",
+			            errorId: "editImageError",
+			            customValidation: function(value) {
+			            	
+			            	if (!value) return true;
+			            	
+			                const allowedExtensions = /(\.jpg|\.jpeg)$/i;
+			                return allowedExtensions.test(value);
+			            },
+			            customMsg: "Only .jpg, .jpeg files allowed."
+			        },
+			        {
+			            id: "edit-role",
+			            errorId: "editRoleError",
+			            message: "Please select a role.",
+			            customValidation: function (value) {
+			                return value !== ""; // ensures a role is selected
+			            },
+			            customMsg: "Role is required."
+			        }
+
+
+			        
+			    ];
+			
+			    validations.forEach(field => {
+			        const input = document.getElementById(field.id);
+			        const errorDiv = document.getElementById(field.errorId);
+			        const value = input.value.trim();
+			        errorDiv.textContent = "";
+			        input.style.border = "";
+			
+			        if (field.message && !value) {
+			            errorDiv.textContent = field.message;
+			            input.style.border = "1px solid red";
+			            valid = false;
+			        } else if (field.pattern && value && !field.pattern.test(value)) {
+			            errorDiv.textContent = field.patternMsg;
+			            input.style.border = "1px solid red";
+			            valid = false;
+			        } else if (field.min && value.length < field.min) {
+			            errorDiv.textContent = `Minimum ${field.min} characters.`;
+			            input.style.border = "1px solid red";
+			            valid = false;
+			        } else if (field.max && value.length > field.max) {
+			            errorDiv.textContent = `Maximum ${field.max} characters.`;
+			            input.style.border = "1px solid red";
+			            valid = false;
+			        } else if (field.customValidation && !field.customValidation(value)) {
+			            errorDiv.textContent = field.customMsg;
+			            input.style.border = "1px solid red";
+			            valid = false;
+			        }
+			    });
+			
+			    if (valid) {
+			        form.submit();
+			    }
+			}
+    	
+    	
+    	function openModal() {
+    	    // Wait until modal exists in DOM
+    	    const interval = setInterval(() => {
+    	      const modal = document.getElementById('customModal');
+    	      if (modal) {
+    	        clearInterval(interval);
+    	        modal.style.display = 'flex';
+    	      }
+    	    }, 100);
+    	  }
+
+    	  function closeModal() {
+    	    const modal = document.getElementById('customModal');
+    	    if (modal) {
+    	      modal.style.display = 'none';
+    	    }
+    	  }
+    	  
+    	  	  
+    	  
+    	  function loadBranchData(button){
+    		  
+    		  let branchId = button.getAttribute("branch-id");
+    		  
+    		  if(branchId != null)
+    		  {
+	    		  fetch("/getbranch/" + branchId)
+		          .then(response => response.json())
+		          .then(data => {
+		        	document.getElementById("updateBranchForm").setAttribute("action", "/updateBranch");
+		        	document.getElementById("branch-id").value = data.id;
+		            document.getElementById("code").value = data.code;
+		            document.getElementById("name").value = data.name;
+		            document.getElementById("course-content").style.display = "none";
+		            document.getElementById("term-content").style.display = "none";
+		            document.getElementById("update").innerText = "Update";
+			        document.getElementById("editModalLabel").innerText = "Edit Branch";
+		
+		          })
+		          .catch(error => console.error("Error fetching branch data:", error));
+    		  }
+    		  else 
+    		  {
+    			  document.getElementById("updateBranchForm").setAttribute("action", "/addbranch");
+    			  document.getElementById("code").value = "";
+		          document.getElementById("name").value = "";
+		          document.getElementById("course-content").style.display = "none";
+		          document.getElementById("term-content").style.display = "none";
+		          document.getElementById("update").innerText = "Add Branch";
+		          document.getElementById("editModalLabel").innerText = "Add Branch";
+    		  }
+    	  }
+    	  
+    	  function setDeleteBranchId(button) {
+              const branchId = button.getAttribute("branch-id");
+              const confirmBtn = document.getElementById("deleteBranch");
+              confirmBtn.href = "/deletebranch/" + branchId;
+          }
+    	  
+    	  
+    	  //Course
+    	  function loadCourseData(button){
+    		  
+    		  let courseId = button.getAttribute("course-id");
+    		  if(courseId != null)
+    		  {
+	    		  fetch("/getcourse/" + courseId)
+		          .then(response => response.json())
+		          .then(data => {
+		        	document.getElementById("updateBranchForm").setAttribute("action", "/updateCourse");
+		        	document.getElementById("branch-id").value = data.id;
+		            document.getElementById("code").value = data.code;
+		            document.getElementById("name").value = data.name;
+		            document.getElementById("sem").value = data.sem;
+		            document.getElementById("theory").value = data.theory;
+		            document.getElementById("tutorial").value = data.tutorial;
+		            document.getElementById("practical").value = data.practical;
+		            document.getElementById("branchid").value = data.branchid;
+		            document.getElementById("course-content").style.display = "block";
+		            document.getElementById("term-content").style.display = "none";
+		            document.getElementById("update").innerText = "Update";
+			        document.getElementById("editModalLabel").innerText = "Edit Course";
+		
+		          })
+		          .catch(error => console.error("Error fetching branch data:", error));
+    		  }
+    		  else 
+    		  {
+    			  document.getElementById("updateBranchForm").setAttribute("action", "/addcourse");
+    			  document.getElementById("code").value = "";
+		          document.getElementById("name").value = "";
+		          document.getElementById("sem").value = "";
+		          document.getElementById("theory").value = "";
+		          document.getElementById("tutorial").value = "";
+		          document.getElementById("practical").value = "";
+		          document.getElementById("branchid").value = "";
+		          document.getElementById("course-content").style.display = "block";
+		          document.getElementById("term-content").style.display = "none";
+		          document.getElementById("update").innerText = "Add Course";
+		          document.getElementById("editModalLabel").innerText = "Add Course";
+    		  }
+    	  }
+    	  
+    	  function setDeleteCourseId(button) {
+              const courseId = button.getAttribute("course-id");
+              const confirmBtn = document.getElementById("deleteBranch");
+              confirmBtn.href = "/deletecourse/" + courseId;
+          }
+    	  
+    	  
+    	  function validateBranchUpdateForm() {
+    		// Disable hidden fields before validation
+    		  document.querySelectorAll('#updateBranchForm .form-group').forEach(group => {
+    		      if (group.offsetParent === null) {
+    		          group.querySelectorAll('input').forEach(input => {
+    		              input.disabled = true;
+    		          });
+    		      } else {
+    		          group.querySelectorAll('input').forEach(input => {
+    		              input.disabled = false;
+    		          });
+    		      }
+    		  });
+
+			    const form = document.getElementById("updateBranchForm");
+			    let valid = true;
+			
+			    const validations = [
+					        {
+					            id: "code",
+					            errorId: "codeError",
+					            message: "Code is required.",
+					            pattern: /^[0-9]$/,
+					            patternMsg: "Only digits are allowed."
+					        },
+					        {
+					            id: "name",
+					            errorId: "nameError",
+					            message: "Name is required.",
+					            pattern: /^[A-Za-z]/,
+					            patternMsg: "Only alphabets required."
+					        }
+					 ];
+			    
+			    const courseContent = document.getElementById("course-content");
+			    const shouldValidateCourseContent = Array.from(courseContent.querySelectorAll("input")).some(input => input.value.trim() !== "");
+
+			    if (shouldValidateCourseContent) {
+			        validations.push(
+			        
+				        {
+				            id: "sem",
+				            errorId: "semError",
+				            message: "Semester is required.",
+				            pattern: /^[1-8]{1}$/,
+				            patternMsg: "Only digits are allowed."
+				        },
+				        {
+				        	id: "theory",
+				            errorId: "theoryError",
+				            message: "Theory is required.",
+				            pattern: /^[0-9]{1}$/,
+				            patternMsg: "Only digits are allowed."
+				        },
+				        {
+				        	id: "tutorial",
+				            errorId: "tutorialError",
+				            message: "Tutorial is required.",
+				            pattern: /^[0-9]{1}$/,
+				            patternMsg: "Only digits are allowed."
+				        },
+				        {
+				        	id: "practical",
+				            errorId: "practicalError",
+				            message: "Practical is required.",
+				            pattern: /^[0-9]{1}$/,
+				            patternMsg: "Only digits are allowed."
+				        },
+				        {
+				        	id: "branchid",
+				            errorId: "branchidError",
+				            message: "Branchid is required.",
+				            pattern: /^[1-9]{1}$/,
+				            patternMsg: "Only digits are allowed."
+				        }
+				 );
+			        
+			    }
+			
+			    validations.push({
+			        id: "year",
+			        errorId: "yearError",
+			        message: "Year is required.",
+			        pattern: /^[0-9]{4}-[0-9]{2}$/,
+			        patternMsg: "Format must be like 2025-26"
+			    });
+			    validations.forEach(field => {
+			        const input = document.getElementById(field.id);
+			        const errorDiv = document.getElementById(field.errorId);
+			        const value = input.value.trim();
+			        errorDiv.textContent = "";
+			        input.style.border = "";
+			
+			        if (field.message && !value) {
+			            errorDiv.textContent = field.message;
+			            input.style.border = "1px solid red";
+			            valid = false;
+			        } else if (field.pattern && value && !field.pattern.test(value)) {
+			            errorDiv.textContent = field.patternMsg;
+			            input.style.border = "1px solid red";
+			            valid = false;
+			        }  
+			    });
+			
+			    if (valid) {
+			        form.submit();
+			    }
+			}
+    	  
+    	  
+    	  let currentSort = {};
+
+    	  function sortTable(columnIndex, thElement) {
+    	    const table = document.querySelector("table");
+    	    const rows = Array.from(table.rows).slice(1); // skip header row
+
+    	    const isAsc = !currentSort[columnIndex];
+    	    currentSort[columnIndex] = isAsc;
+
+    	    rows.sort((a, b) => {
+    	      let valA = a.cells[columnIndex].innerText.trim().toLowerCase();
+    	      let valB = b.cells[columnIndex].innerText.trim().toLowerCase();
+
+    	      if (!isNaN(valA) && !isNaN(valB)) {
+    	        valA = Number(valA);
+    	        valB = Number(valB);
+    	      }
+
+    	      return isAsc ? (valA > valB ? 1 : -1) : (valA < valB ? 1 : -1);
+    	    });
+
+    	    rows.forEach(row => table.tBodies[0].appendChild(row));
+
+    	    // Reset all icons
+    	    document.querySelectorAll("th i").forEach(icon => icon.className = "fa-solid fa-sort");
+
+    	    // Set icon up or down
+    	    const icon = thElement.querySelector("i");
+    	    if (icon) icon.className = isAsc ? "fa-solid fa-sort-up" : "fa-solid fa-sort-down";
+    	  }
+    	  
+    	  
+    	  // for term section
+	        function loadTermData(button){
+    		  
+    		  let termId = button.getAttribute("term-id");
+    		  if(termId != null)
+    		  {
+	    		  fetch("/getterm/" + termId)
+		          .then(response => response.json())
+		          .then(data => {
+		        	document.getElementById("updateBranchForm").setAttribute("action", "/addterm");
+		            document.getElementById("course-content").style.display = "none";
+		            document.getElementById("branch-content").style.display = "none";
+		        	document.getElementById("branch-id").value = data.id;
+		        	document.getElementById("term-content").style.display = "block";
+		            document.getElementById("year").value = data.year;
+		            const type = (parseInt(data.year.split("-")[0]) % 2 === 0) ? "Even" : "Odd";
+					document.querySelector(`input[name="type"][value="${type}"]`).checked = true;
+		            document.getElementById("update").innerText = "Update";
+			        document.getElementById("editModalLabel").innerText = "Edit Term";
+		
+		          })
+		          .catch(error => console.error("Error fetching branch data:", error));
+    		  }
+    		  else 
+    		  {
+    			  document.getElementById("updateBranchForm").setAttribute("action", "/addterm");
+    			  document.getElementById("branch-content").style.display = "none";
+		          document.getElementById("course-content").style.display = "none";
+		          document.getElementById("term-content").style.display = "block";
+		          document.getElementById("year").value = "";
+		          document.querySelectorAll('input[name="type"]').forEach(radio => radio.checked = false);
+		          document.getElementById("update").innerText = "Add Term";
+		          document.getElementById("editModalLabel").innerText = "Add Term";
+    		  }
+    	  }
+    	  
+	        function setDeleteTermId(button) {
+	              const termId = button.getAttribute("term-id");
+	              const confirmBtn = document.getElementById("deleteBranch");
+	              confirmBtn.href = "/deleteterm/" + termId;
+	        }
+	        
+	        function semester() {
+	            const term = document.getElementById('term').value;
+	            const year = parseInt(term.split('-')[0]);
+	            const sem = document.getElementById('semesters');
+	            sem.innerHTML = '';
+
+	            if (!term || isNaN(year)) return;
+
+	            const list = year % 2 === 0 ? [2, 4, 6] : [1, 3, 5];
+	            list.forEach(s => sem.innerHTML += `<option value="${s}">${s}</option>`);
+	          }
+
+	          
+	          function goToStep(step) {
+	        	  const wrapper = document.getElementById("modalBodyWrapper");
+	        	  const offset = (step - 1) * -50;
+	        	  wrapper.style.transform = `translateX(${offset}%)`;
+
+	        	  if (step === 2) {
+	        	    const classCount = parseInt(document.getElementById("class").value) || 1;
+	        	    const container = document.getElementById("step2Container");
+	        	    container.innerHTML = '';
+
+	        	    for (let i = 1; i <= classCount; i++) {
+	        	      const block = document.createElement("div");
+	        	      block.classList.add("mb-4");
+	        	      block.innerHTML = `
+	        	        <h6>Class ${i}</h6>
+	        	        <div class="mb-2">
+	        	          <label for="division${i}" class="form-label">Division</label>
+	        	          <input type="text" class="form-control" name="division${i}" id="division${i}">
+	        	        </div>
+	        	        <div class="mb-2">
+	        	          <label for="prBatch${i}" class="form-label">Practical Batch</label>
+	        	          <input type="number" class="form-control" name="prBatch${i}" id="prBatch${i}" min="0" value="1">
+	        	        </div>
+	        	        <div class="mb-2">
+	        	          <label for="trBatch${i}" class="form-label">Tutorial Batch</label>
+	        	          <input type="number" class="form-control" name="trBatch${i}" id="trBatch${i}" min="0" value="1">
+	        	        </div>
+	        	      `;
+	        	      container.appendChild(block);
+	        	    }
+	        	  }
+	        	}
+
+	          
+	          function submitForm(){
+	        	  form.submit();
+	          }
+
+
+      </script>
+        
+</body>
+</html>

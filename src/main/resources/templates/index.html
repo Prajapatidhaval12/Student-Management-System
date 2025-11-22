@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - Sign Up</title>
+    <link rel="stylesheet" th:href="@{/index-page.css}">
+</head>
+<body>
+    <div class="container">
+        <div class="illustration-section">
+            <img th:src="@{/login_image.jpg}" alt="Login Illustration" style="width:100%;max-width:350px;display:block;margin:auto;filter:drop-shadow(0 8px 24px rgba(33,150,243,0.10));border-radius:16px;" />
+        </div>
+        <div class="form-section">
+            <div class="welcome-text">
+                <h1>Create Account</h1>
+                <p>Join us to get started</p>
+                <div th:if="${error}" >
+				    <p th:text="${error}" style="color:red;"></p>
+				</div>
+		    </div>
+            <form class="signup-form" id="signupForm" novalidate th:action="@{/adduser}" th:object="${user}" method="post" enctype="multipart/form-data">
+			    <div class="input-group">
+			        <label for="name">First Name</label>
+			        <input type="text" id="name" placeholder="Enter your full name" th:field="*{firstname}" required>
+			        <div class="error-message" id="nameError"></div>
+			    </div>
+			    <div class="input-group">
+			        <label for="middleName">Middle Name</label>
+			        <input type="text" id="middleName" placeholder="Enter father's name" th:field="*{middlename}" required>
+			        <div class="error-message" id="fatherNameError"></div>
+			    </div>
+			    <div class="input-group">
+			        <label for="surname">Last Name</label>
+			        <input type="text" id="surname" placeholder="Enter your surname" th:field="*{lastname}" required>
+			        <div class="error-message" id="surnameError"></div>
+			    </div>
+			    <div class="input-group">
+			        <label for="dob">Date of Birth</label>
+			        <input type="date" id="dob" th:field="*{dob}"   required>
+			        <div class="error-message" id="dobError"></div>
+			    </div>
+			    <div class="input-group full-width">
+			        <label>Gender</label>
+			        <div class="radio-group" id="genderGroup">
+			          <div>
+			            <div class="radio-option">
+			                <label class="radio-label">
+			                    <input type="radio" name="gender" th:field="*{gender}" value="Male"  required>
+			                    <span>Male</span>
+			                </label>
+			            </div>
+			          </div>
+			          <div class="radio-option">
+			                <label class="radio-label">
+			                    <input type="radio" name="gender" th:field="*{gender}" value="Female" >
+			                    <span>Female</span>
+			                </label>
+			            </div>
+			            <div class="radio-option">
+			                <label class="radio-label">
+			                    <input type="radio" name="gender" th:field="*{gender}"  value="Other" >
+			                    <span>Other</span>
+			                </label>
+			            </div>
+			        </div>
+			        <div class="error-message" id="genderError"></div>
+			    </div>
+			    <div class="input-group">
+			        <label for="mobile">Mobile Number</label>
+			        <input type="tel" id="mobile" placeholder="Enter 10-digit mobile number" pattern="[0-9]{10}" th:field="*{mobileno}" required>
+			        <div class="error-message" id="mobileError"></div>
+			    </div>
+			    <div class="input-group">
+			        <label for="email">Email Address</label>
+			        <input type="email" id="email" placeholder="Enter your email address" th:field="*{email}" required>
+			        <div class="error-message" id="emailError"></div>
+			    </div>
+			    <div class="input-group">
+			        <label for="password">Password</label>
+			        <input type="password" id="password" placeholder="Create a strong password" th:field="*{password}" required minlength="6">
+			        <div class="error-message" id="passwordError"></div>
+			    </div>
+			    <div class="input-group">
+			        <label for="confirm-password">Confirm Password</label>
+			        <input type="password" id="confirm-password" placeholder="Confirm your password" required>
+			        <div class="error-message" id="confirmPasswordError"></div>
+			    </div>
+			    <div class="input-group full-width">
+			        <label for="address">Address</label>
+			        <input type="text" id="address" placeholder="Enter your complete address" th:field="*{address}" required>
+			        <div class="error-message" id="addressError"></div>
+			    </div>
+			    <div class="input-group full-width">
+			        <label for="profile-image">Profile Image</label>
+			        <input type="file" id="profile-image" accept="image/*" name="image">
+			        <div class="error-message" id="profileImageError"></div>
+			    </div>
+			    
+			    
+				
+			    <div class="input-group full-width">
+			        <button type="submit" class="btn btn-primary">Create Account</button>
+			    </div>
+			</form>
+            <div class="login-link">
+                <p>Already have an account? <a href="login">Sign In</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modern custom validation for signup form
+        const signupForm = document.getElementById('signupForm');
+        const fields = [
+            {id: 'name', error: 'nameError', message: 'First name is required.', pattern: /^[A-Za-z ]+$/, patternMsg: 'Only letters and spaces allowed.'},
+            {id: 'middleName', error: 'fatherNameError', message: 'Middle name is required.', pattern: /^[A-Za-z ]+$/, patternMsg: 'Only letters and spaces allowed.'},
+            {id: 'surname', error: 'surnameError', message: 'Last name is required.', pattern: /^[A-Za-z ]+$/, patternMsg: 'Only letters and spaces allowed.'},
+            {id: 'dob', error: 'dobError', message: 'Date of birth is required.'},
+            {id: 'mobile', error: 'mobileError', message: 'Mobile number is required.', pattern: /^[0-9]{10}$/},
+            {id: 'email', error: 'emailError', message: 'Email is required.', type: 'email'},
+            {id: 'password', error: 'passwordError', message: 'Password is required.', min: 6},
+            {id: 'confirm-password', error: 'confirmPasswordError', message: 'Please confirm your password.'},
+            {id: 'address', error: 'addressError', message: 'Address is required.'}
+        ];
+        const genderInputs = document.querySelectorAll('input[name="gender"]');
+        const genderError = document.getElementById('genderError');
+        const profileImage = document.getElementById('profile-image');
+        const profileImageError = document.getElementById('profileImageError');
+
+        function showError(input, errorDiv, message) {
+            errorDiv.textContent = message;
+            input.classList.add('input-error');
+        }
+        function clearError(input, errorDiv) {
+            errorDiv.textContent = '';
+            input.classList.remove('input-error');
+        }
+
+        signupForm.addEventListener('submit', function(e) {
+        	
+        	e.preventDefault();
+            let valid = true;
+
+            // Validate all text fields
+            fields.forEach(field => {
+                const input = document.getElementById(field.id);
+                const errorDiv = document.getElementById(field.error);
+                if (!input.value) {
+                    showError(input, errorDiv, field.message);
+                    valid = false;
+                } else if (field.pattern && !field.pattern.test(input.value)) {
+                    // Special case for mobile vs. names
+                    if (field.id === 'mobile') {
+                        showError(input, errorDiv, 'Please enter a valid 10-digit mobile number.');
+                    } else {
+                        showError(input, errorDiv, field.patternMsg || 'Invalid format.');
+                    }
+                    valid = false;
+                } else if (field.type === 'email' && !input.checkValidity()) {
+                    showError(input, errorDiv, 'Please enter a valid email address.');
+                    valid = false;
+                } else if (field.min && input.value.length < field.min) {
+                    showError(input, errorDiv, `Password must be at least ${field.min} characters.`);
+                    valid = false;
+                } else {
+                    clearError(input, errorDiv);
+                }
+            });
+
+            // Gender validation
+            let genderSelected = false;
+            genderInputs.forEach(input => { if (input.checked) genderSelected = true; });
+            if (!genderSelected) {
+                genderError.textContent = 'Please select a gender.';
+                valid = false;
+            } else {
+                genderError.textContent = '';
+            }
+
+            // Profile image validation (optional, but can be required if needed)
+            const profileImage = document.getElementById("profile-image");
+            const profileImageError = document.getElementById("profileImageError");
+            const allowedExtensions = /(\.jpg|\.jpeg)$/i;
+
+            if (profileImage.value) {
+                if (!allowedExtensions.test(profileImage.value)) {
+                    profileImageError.textContent = "Only .jpg, .jpeg files are allowed.";
+                    valid = false;
+                } else {
+                    profileImageError.textContent = "";
+                }
+            } else {
+                profileImageError.textContent = ""; // No error if image is not selected
+            }
+            
+            // Password match validation
+            const passwordInput = document.getElementById('password');
+            const confirmPasswordInput = document.getElementById('confirm-password');
+            const confirmPasswordError = document.getElementById('confirmPasswordError');
+            if (passwordInput.value && confirmPasswordInput.value && passwordInput.value !== confirmPasswordInput.value) {
+                showError(confirmPasswordInput, confirmPasswordError, 'Passwords do not match!');
+                valid = false;
+            }
+            
+            if (valid) {
+                signupForm.submit(); // ✅ This will go to /adduser only if validation passes
+            }
+
+
+            
+        });
+
+        // Remove error on input
+        fields.forEach(field => {
+            const input = document.getElementById(field.id);
+            const errorDiv = document.getElementById(field.error);
+            input.addEventListener('input', () => clearError(input, errorDiv));
+        });
+        genderInputs.forEach(input => {
+            input.addEventListener('change', () => { genderError.textContent = ''; });
+        });
+    </script>
+</body>
+</html>

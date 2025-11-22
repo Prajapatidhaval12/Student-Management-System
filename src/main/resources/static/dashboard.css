@@ -1,0 +1,315 @@
+       
+/* === 1. Base Styles & Reset === */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font);
+    background: var(--bg-gradient, linear-gradient(120deg, #e3f2fd 0%, #ffffff 100%));
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* === 2. CSS Variables === */
+:root {
+    --primary: #2196f3;
+    --primary-dark: #1976d2;
+    --accent: #1565c0;
+    --light-bg: #f5faff;
+    --soft-blue: #e3f2fd;
+    --blue-gray: #bbdefb;
+    --navbar-bg: linear-gradient(90deg, #e3f2fd 60%, #bbdefb 100%);
+    --header-shadow: 0 4px 24px rgba(33,150,243,0.10);
+    --radius: 18px;
+    --font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* === 3. Layout Styles === */
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 15vh;
+    padding: 0 4vw;
+    background: var(--bg-gradient);
+    box-shadow: var(--header-shadow);
+    border-bottom-left-radius: var(--radius);
+    border-bottom-right-radius: var(--radius);
+    position: relative;
+}
+
+.system-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--primary-dark);
+    text-shadow: 1px 1px 10px var(--soft-blue), 0 2px 8px #fff8;
+    user-select: none;
+}
+
+.user-panel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.username {
+    font-size: 1.12rem;
+    color: var(--primary-dark);
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.logout
+{
+	color: #007bff;
+    text-decoration: none;
+    background-color: transparent;
+}
+
+.logout-link {
+    color: #fff;
+    background: linear-gradient(90deg, var(--primary) 60%, var(--primary-dark) 100%);
+    padding: 7px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 500;
+    box-shadow: 0 2px 8px rgba(33,150,243,0.13);
+    transition: 0.2s ease;
+    border: none;
+}
+.logout-link:hover {
+    background: linear-gradient(90deg, var(--primary-dark) 60%, var(--primary) 100%);
+    box-shadow: 0 8px 24px rgba(33, 150, 243, 0.19);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.navbar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 9vh;
+    background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+    gap: 22px;
+    border-radius: 0 0 var(--radius) var(--radius);
+    box-shadow: 0 2px 10px rgba(33,150,243,0.13);
+}
+
+.nav-link {
+    padding: 10px 26px;
+    font-size: 1.08rem;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 32px;
+    background: rgba(255,255,255,0.10);
+    transition: 0.2s;
+}
+
+.navbar i {
+	padding-right:10px;
+}
+
+.nav-link.active,
+.nav-link:hover {
+    background: #fff;
+    color: var(--primary-dark);
+    box-shadow: 0 2px 18px -4px #2196f355;
+}
+
+/* === 4. Dashboard Content Area === */
+.dashboard-content {
+    padding: 20px;
+    background: #fff;
+    min-height: calc(100vh - 24vh);
+    border-radius: 0 0 var(--radius) var(--radius);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.AddUserbtn
+{
+	margin:20px 0px 0px 1100px;
+}
+
+
+/* === 5. Table Component === */
+.container {
+    max-width: 1200px;
+    max-height: 400px;
+    margin: 40px auto;
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: 0 8px 32px rgba(31, 38, 135, 0.10);
+    padding: 32px;
+    margin-top:15px;
+}
+
+.table-header
+{
+	display:flex;
+	justify-content:space-between;
+	align-items:center;
+}
+
+.table-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 24px;
+    letter-spacing: 1px;
+}
+
+.table-container {
+	max-height: 400px;
+    overflow-x: auto;
+    overflow-y: auto;
+}
+
+table {
+    width: 100%;
+    height: 100%;
+    border-collapse: collapse;
+    background: var(--light-bg);
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(33,150,243,0.09);
+    table-layout: auto;
+    overflow: hidden;
+}
+
+thead {
+    background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+    color: #fff;
+}
+
+th, td {
+    padding: 14px 12px;
+    font-size: 1.05rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+th {
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+  	user-select: none;
+}
+
+.sort-icon {
+  margin-left: 6px;
+  font-size: 0.85rem;
+}
+
+td img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(33,150,243,0.13);
+}
+
+tbody tr:nth-child(even) {
+    background: var(--soft-blue);
+}
+tbody tr:hover {
+    background: var(--blue-gray);
+}
+
+th:nth-child(8), td:nth-child(8) { min-width: 220px; }
+th:nth-child(9), td:nth-child(9) { min-width: 100px; }
+th:nth-child(10), td:nth-child(10) { min-width: 100px; }
+th:nth-child(11), td:nth-child(11) { min-width: 200px; }
+
+/* === 6. Action Buttons === */
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--soft-blue);
+    color: var(--primary-dark);
+    font-size: 1.2rem;
+    transition: 0.18s;
+    border: none;
+    cursor: pointer;
+}
+.action-btn.update:hover {
+    background: var(--primary-dark);
+    color: #fff;
+}
+.action-btn.delete:hover {
+    background: #e53935;
+    color: #fff;
+}
+
+
+
+/*.modal-body-wrapper select, input [type = "number"]{
+	width:33vw;
+}*/
+
+/*.class_batch{
+	width:100%;
+}*/	
+.modal-body-wrapper {
+    display: flex;
+    transition: transform 0.3s ease-in-out;
+    width: 200%; /* two steps side by side */
+  }
+  .modal-step {
+    width: 50%; /* each step takes half */
+    padding: 1rem;
+  }
+
+
+/* === 7. Responsive Utilities === */
+@media (max-width: 900px) {
+    .container {
+        padding: 12px 2vw;
+    }
+    th, td {
+        padding: 8px 4px;
+        font-size: 0.9rem;
+    }
+    .table-title {
+        font-size: 1.4rem;
+    }
+}
+
+@media (max-width: 600px) {
+    table, thead, tbody, th, td, tr {
+        display: block;
+    }
+    thead {
+        display: none;
+    }
+    tr {
+        margin-bottom: 18px;
+        background: var(--soft-blue);
+        border-radius: 10px;
+    }
+    td {
+        text-align: right;
+        padding-left: 50%;
+        position: relative;
+    }
+    td:before {
+        content: attr(data-label);
+        position: absolute;
+        left: 10px;
+        top: 12px;
+        font-weight: 700;
+        color: var(--primary-dark);
+    }
+}
+        

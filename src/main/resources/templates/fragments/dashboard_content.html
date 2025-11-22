@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Table</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+	
+</head>
+<body>
+    <div th:fragment="content">
+    	<button th:if="${session.loggedInUserRole == 'ADMIN'}" class="btn btn-primary AddUserbtn" onclick="loadUserData(this)" data-toggle="modal" data-target="#editUserModal" ><i class="fas fa-plus"></i>&nbsp; Add Users</button>
+    	<div class="container">
+	         <div class="table-container">
+	        	<table>
+	                <thead>
+	                    <tr>
+	                        <th onclick="sortTable(0, this)">Sr. No. <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(1, this)">First Name <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(2, this)">Middle Name <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(3, this)">Surname <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(4, this)">DOB <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(5, this)">Gender <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(6, this)">Mobile No <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(7, this)">Email <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(8, this)">Address <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th onclick="sortTable(9, this)">Role <span class="sort-icon"><i class="fa-solid fa-sort"></i></span></th>
+	                        <th></th>
+	                        <th></th>
+	                    </tr>
+	                </thead>
+	                <tbody>
+					    <tr th:each="u, iterStat : ${users}">
+					        <td th:text="${iterStat.index + 1}" data-label="Id"></td>
+					        <td th:text="${u.firstname}" data-label="First Name"></td>
+					        <td th:text="${u.middlename}" data-label="Middle Name"></td>
+					        <td th:text="${u.lastname}" data-label="Surname"></td>
+					        <td th:text="${u.dob}" data-label="DOB"></td>
+					        <td th:text="${u.gender}" data-label="Gender"></td>
+					        <td th:text="${u.mobileno}" data-label="Mobile No"></td>
+					        <td th:text="${u.email}" data-label="Email"></td>
+					        <td th:text="${u.address}" data-label="Address"></td>
+					        <td th:text="${!#lists.isEmpty(u.userRoles) ? u.userRoles[0].role.name : ''}"></td>
+					         <td data-label="Update">
+					            <button class="btn btn-primary" th:attr="data-id=${u.id}, profile=false" 
+								  data-toggle="modal" 
+								  data-target="#editUserModal" 
+								  onclick="loadUserData(this)">
+								  <i class="fa-solid fa-pen-to-square"></i>
+								</button>
+					        </td>
+					        
+					        <td data-label="Delete" th:if="${session.loggedInUserRole == 'ADMIN' && u.id != loggedInUserId}">				        
+								<button class="btn btn-danger" data-toggle="modal" data-target="#deleteModal" th:attr="data-id=${u.id}" onclick="setDeleteUserId(this)">
+								    <i class="fa fa-trash"></i>
+								</button>
+							
+					        </td>  
+					    </tr>
+					</tbody>
+	            </table>
+        </div>
+       </div>
+        
+        
+		
+		<div class="modal fade" id="editUserModal" tabindex="-1" role="dialog" aria-labelledby="editUserModalLabel" aria-hidden="true">
+		  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+		    <div class="modal-content">
+		      <div class="modal-header bg-primary text-white">
+		        <h5 class="modal-title" id="editUserModalLabel">Edit User</h5>
+		        <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+		          <span aria-hidden="true">&times;</span>
+		        </button>
+		      </div>
+		
+					<div class="modal-body">
+						<form action="/update" method="post" enctype="multipart/form-data" id="updateForm" >
+							<input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+						    <input type="hidden" id="edit-id" name="id" />
+						
+						    <div class="form-group">
+						        <label>First Name</label>
+						        <input type="text" id="edit-firstname" name="firstname" class="form-control" />
+						        <div class="error-message" id="editFirstnameError"></div>
+						    </div>
+						
+						    <div class="form-group">
+						        <label>Middle Name</label>
+						        <input type="text" id="edit-middlename" name="middlename" class="form-control" />
+						        <div class="error-message" id="editMiddlenameError"></div>
+						    </div>
+						
+						    <div class="form-group">
+						        <label>Last Name</label>
+						        <input type="text" id="edit-lastname" name="lastname" class="form-control" />
+						        <div class="error-message" id="editLastnameError"></div>
+						    </div>
+						
+						    <div class="form-group">
+						        <label>DOB</label>
+						        <input type="date" id="edit-dob" name="dob" class="form-control" />
+						        <div class="error-message" id="editDobError"></div>
+						    </div>
+						
+						    <div class="form-group">
+						        <label>Gender</label>
+						        <select id="edit-gender" name="gender" class="form-control">
+						            <option value="">-- Select Gender --</option>
+						            <option value="Male">Male</option>
+						            <option value="Female">Female</option>
+						            <option value="Other">Other</option>
+						        </select>
+						        <div class="error-message" id="editGenderError"></div>
+						    </div>
+						
+						    <div class="form-group">
+						        <label>Mobile No</label>
+						        <input type="text" id="edit-mobileno" name="mobileno" class="form-control" />
+						        <div class="error-message" id="editMobilenoError"></div>
+						    </div>
+						
+						    <div class="form-group">
+						        <label>Email</label>
+						        <input type="text" id="edit-email" name="email" class="form-control" />
+						        <div class="error-message" id="editEmailError"></div>
+						    </div>
+						
+						    <div class="form-group">
+						        <label>Password</label>
+						        <input type="password" id="edit-password" name="password" class="form-control" />
+						        <div class="error-message" id="editPasswordError"></div>
+						    </div>
+						
+						    <div class="form-group">
+						        <label>Address</label>
+						        <textarea id="edit-address" name="address" class="form-control" rows="3"></textarea>
+						        <div class="error-message" id="editAddressError"></div>
+						    </div>
+						    
+						    <div class="form-group" id="role" display="">
+						        <label>Role</label>
+						        <select id="edit-role" name="roleId" class="form-control">
+						        	<option value="" disabled>Select Role</option>
+						        	<option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.name}"></option>	
+						        </select>
+						        <div class="error-message" id="editRoleError"></div>
+						    </div>
+						
+						    <div class="form-group">
+						        <label>Image</label>
+						        <div class="profile-image">
+						        	<img id="profileImagePreview" src="" alt="User Image" width="120" height="120px" style="border-radius:15px;">
+						        </div>
+						        <input type="file" name="image" class="form-control-file" id="profile-image" accept="image/*" />
+						        <div class="error-message" id="editImageError"></div>
+						    </div>
+						
+						    <div class="modal-footer">
+						        <button type="button" id="update" class="btn btn-success" onclick="validateUpdateForm()">Update</button>
+						        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+						    </div>
+						</form>
+				    </div>
+			</div>
+		  </div>
+		</div>  
+		
+		
+		
+		
+				
+		
+		<div class="modal fade" id="deleteModal" tabindex="-1">
+		  <div class="modal-dialog">
+		    <div class="modal-content">
+		      <div class="modal-header">
+		        <h5 class="modal-title">Confirm Delete</h5>
+		        <button type="button" class="close" data-dismiss="modal">&times;</button>
+		      </div>
+		      <div class="modal-body">
+		        Are you sure you want to delete this user?
+		      </div>
+		      <div class="modal-footer">
+		        <a id="confirmDeleteBtn" href="#" class="btn btn-danger">Confirm Delete</a>
+		        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+		      </div>
+		    </div>
+		  </div>
+		</div>
+
+		
+	
+	
+	</div>
+
+		
+		       
+</body>
+</html>

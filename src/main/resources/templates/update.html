@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>User Update</title>
+<link rel="stylesheet" th:href="@{/index-page.css}">
+</head>
+<body>
+	<div class="container">
+        <div class="illustration-section">
+            <img th:src="@{/login_image.jpg}" alt="Login Illustration" style="width:100%;max-width:350px;display:block;margin:auto;filter:drop-shadow(0 8px 24px rgba(33,150,243,0.10));border-radius:16px;" />
+        </div>
+        <div class="form-section">
+            <div class="welcome-text">
+                <h1>Update Details</h1>
+            </div>
+            <form class="signup-form" id="signupForm" novalidate th:action="@{/update}" th:object="${user}" method="post" enctype="multipart/form-data">
+            	<input type="hidden" th:field="*{id}">
+			    <div class="input-group">
+			        <label for="name">First Name</label>
+			        <input type="text" id="name" placeholder="Enter your full name" th:field="*{firstname}" required>
+			        <div class="error-message" id="nameError"></div>
+			    </div>
+			    <div class="input-group">
+			        <label for="middleName">Middle Name</label>
+			        <input type="text" id="middleName" placeholder="Enter father's name" th:field="*{middlename}" required>
+			        <div class="error-message" id="fatherNameError"></div>
+			    </div>
+			    <div class="input-group">
+			        <label for="surname">Last Name</label>
+			        <input type="text" id="surname" placeholder="Enter your surname" th:field="*{lastname}" required>
+			        <div class="error-message" id="surnameError"></div>
+			    </div>
+			    <div class="input-group">
+			        <label for="dob">Date of Birth</label>
+			        <input type="date" id="dob" th:field="*{dob}"   required>
+			        <div class="error-message" id="dobError"></div>
+			    </div>
+			    <div class="input-group full-width">
+			        <label>Gender</label>
+			        <div class="radio-group" id="genderGroup">
+			          <div>
+			            <div class="radio-option">
+			                <label class="radio-label">
+			                    <input type="radio" name="gender" th:field="*{gender}" value="Male"  required>
+			                    <span>Male</span>
+			                </label>
+			            </div>
+			          </div>
+			          <div class="radio-option">
+			                <label class="radio-label">
+			                    <input type="radio" name="gender" th:field="*{gender}" value="Female" >
+			                    <span>Female</span>
+			                </label>
+			            </div>
+			            <div class="radio-option">
+			                <label class="radio-label">
+			                    <input type="radio" name="gender" th:field="*{gender}"  value="Other" >
+			                    <span>Other</span>
+			                </label>
+			            </div>
+			        </div>
+			        <div class="error-message" id="genderError"></div>
+			    </div>
+			    <div class="input-group">
+			        <label for="mobile">Mobile Number</label>
+			        <input type="tel" id="mobile" placeholder="Enter 10-digit mobile number" pattern="[0-9]{10}" th:field="*{mobileno}" required>
+			        <div class="error-message" id="mobileError"></div>
+			    </div>
+			    <div class="input-group">
+			        <label for="email">Email Address</label>
+			        <input type="email" id="email" placeholder="Enter your email address" th:field="*{email}" required>
+			        <div class="error-message" id="emailError"></div>
+			    </div>
+			    <div class="input-group">
+			        <label for="password">Password</label>
+			        <input type="password" id="password" placeholder="Create a strong password" th:field="*{password}" required minlength="6">
+			        <div class="error-message" id="passwordError"></div>
+			    </div>
+			    <div class="input-group">
+			        <label for="confirm-password">Confirm Password</label>
+			        <input type="password" id="confirm-password" placeholder="Confirm your password" required>
+			        <div class="error-message" id="confirmPasswordError"></div>
+			    </div>
+			    <div class="input-group full-width">
+			        <label for="address">Address</label>
+			        <input type="text" id="address" placeholder="Enter your complete address" th:field="*{address}" required>
+			        <div class="error-message" id="addressError"></div>
+			    </div>
+			    <div class="input-group full-width">
+			        <label for="profile-image">Profile Image</label>
+			        <input type="file" id="profile-image" accept="image/*" name="imageFile">
+			        <div class="error-message" id="profileImageError"></div>
+			    </div>
+			    <div class="input-group full-width">
+			        <button type="submit" class="btn btn-primary">Update</button>
+			    </div>
+			</form>
+            
+    </div>
+	
+</body>
+</html>
